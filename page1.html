@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>GXO Tools Home</title>
+
+  <img src="https://storage.googleapis.com/xpotools-media/GXO_LOGO.png" height="80" width="217" align="right">
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
+    integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
+    crossorigin="anonymous">
+  </script>
+  <style>
+    #topnav {
+      list-style-type: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #333;
+    }
+
+    #topnav li {
+      float: left;
+      display: inline-grid;
+    }
+
+    #topnav li a {
+      display: inline-block;
+      color: white;
+      text-align: center;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+
+    li a:hover {
+      background-color: red;
+    }
+
+    .sidebar {
+      margin: 0;
+      padding: 0;
+      width: 200px;
+      background-color: #f1f1f1;
+      position: absolute;
+      height: 100%;
+      overflow: auto;
+    }
+
+    .sidebar a {
+      display: block;
+      color: black;
+      padding: 16px;
+      text-decoration: none;
+    }
+
+    .sidebar a.active {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .sidebar a:hover:not(.active) {
+      background-color: #555;
+      color: white;
+    }
+
+    div.content {
+      margin-left: 200px;
+      padding: 1px 16px;
+      height: 1000px;
+    }
+
+    @media screen and (max-width: 700px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+
+      .sidebar a {
+        float: left;
+      }
+
+      div.content {
+        margin-left: 0;
+      }
+    }
+
+    @media screen and (max-width: 400px) {
+      .sidebar a {
+        text-align: center;
+        float: none;
+      }
+    }
+  </style>
+
+  <h1 style="font-size:40px;font-family:verdana"><b style="color:#ff3a00">GXO</b>Tools</h1>
+
+  <div class="container">
+    <nav class="navbar navbar-default">
+      <div class="container-fluid">
+        <div class="navbar-header"></div>
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul style="width:100%;margin-top:50px;" id="topnav" class="navbar-nav ml-auto">
+            <li><a id="homePage" href="#">Home</a></li>
+          </ul>
+          <div class="navbar"></div>
+        </div>
+      </div>
+    </nav>
+  </div>
+</head>
+
+<body>
+  <div class="sidebar">
+    <a id="ELRlink">ELR</a>
+    <a id="PCAlink">PCA</a>
+    <a id="CQueuelink">Correction Queue</a>
+    <a id="kittingLink">Kitting Verification</a>
+    <a id="MPNGPNlink">MPN GPN Verification</a>
+    <a id="PlacGenLink">Placard Generator</a>
+    <a id="AssetManageLink">Asset Management</a>
+  </div>
+
+  <div class="content">
+    <h2>Asset Management</h2>
+    <p>Please select a warehouse</p>
+    <div>
+      <form method="GET">
+        <select id="warehouse_drop" name="warehouse">
+          <option disabled selected hidden>Select a Warehouse</option>
+        </select>
+        <button><a style="text-decoration:none" id="AssetChange">submit</a></button>
+      </form>
+    </div>
+  </div>
+  <?!= include('elr_page_one-js'); ?>
+</body>
+
+</html>

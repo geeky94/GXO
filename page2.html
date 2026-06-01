@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>GXO Tools - Asset Management</title>
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"
+    integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6"
+    crossorigin="anonymous"></script>
+  <style>
+    #topnav {
+      list-style-type: none;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #333;
+    }
+
+    #topnav li {
+      float: left;
+      display: inline-grid;
+    }
+
+    #topnav li a {
+      display: inline-block;
+      color: white;
+      text-align: center;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+
+    li a:hover {
+      background-color: red;
+    }
+
+    .sidebar {
+      margin: 0;
+      padding: 0;
+      width: 200px;
+      background-color: #f1f1f1;
+      position: absolute;
+      height: 100%;
+      overflow: auto;
+    }
+
+    .sidebar a {
+      display: block;
+      color: black;
+      padding: 16px;
+      text-decoration: none;
+    }
+
+    .sidebar a.active {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .sidebar a:hover:not(.active) {
+      background-color: #555;
+      color: white;
+    }
+
+    div.content {
+      margin-left: 200px;
+      padding: 1px 16px;
+      min-height: 1000px;
+    }
+
+    .button-container {
+      margin-bottom: 20px;
+    }
+
+    .form-container,
+    .table-container {
+      display: none;
+      margin-top: 30px;
+    }
+
+    .form-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 250px;
+    }
+
+    .form-container label {
+      font-weight: bold;
+    }
+
+    button,
+    .btn {
+      display: inline-block;
+      font-weight: 400;
+      text-align: center;
+      vertical-align: middle;
+      user-select: none;
+      border: 1px solid transparent;
+      padding: 10px 20px;
+      font-size: 16px;
+      line-height: 1.5;
+      border-radius: 4px;
+      transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
+        border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+      cursor: pointer;
+      font-family: verdana, sans-serif;
+      margin: 2px;
+    }
+
+    .btn-primary {
+      color: #212529;
+      background-color: #f0f0f0;
+      border-color: #ccc;
+    }
+
+    .btn-primary:hover {
+      background-color: #e2e6ea;
+      border-color: #dae0e5;
+    }
+
+    .btn-secondary {
+      color: #333 !important;
+      background-color: #f0f0f0 !important;
+      border: 1px solid #ccc !important;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e6ea !important;
+      border-color: #dae0e5 !important;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+      box-sizing: border-box;
+      height: 46px;
+    }
+
+    #processingOverlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      z-index: 9999;
+      text-align: center;
+      padding-top: 20%;
+      font-size: 24px;
+      color: #333;
+    }
+
+    #overrideNotice {
+      display: none;
+      margin: 15px 0;
+      padding: 12px;
+      border-left: 4px solid #ff3a00;
+      background: #fff4ef;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="processingOverlay">Processing...</div>
+
+  <img src="https://storage.googleapis.com/xpotools-media/GXO_LOGO.png" height="80" width="217" align="right">
+  <h1 style="font-size:40px;font-family:verdana"><b style="color:#ff3a00">GXO</b>Tools</h1>
+
+  <div class="container">
+    <nav class="navbar navbar-default">
+      <div class="container-fluid">
+        <div class="navbar-header"></div>
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul style="width:100%;margin-top:50px;" id="topnav" class="navbar-nav ml-auto">
+            <li><a id="homePage" href="#">Home</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="sidebar">
+    <a id="ELRlink">ELR</a>
+    <a id="PCAlink">PCA</a>
+    <a id="CQueuelink">Correction Queue</a>
+    <a id="kittingLink">Kitting Verification</a>
+    <a id="MPNGPNlink">MPN GPN Verification</a>
+    <a id="PlacGenLink">Placard Generator</a>
+    <a id="AssetManageLink">Asset Management</a>
+  </div>
+
+  <div class="content">
+    <h2 id="currentWarehouse" style="margin-bottom: 20px;"></h2>
+    <div class="button-container">
+      <button id="homeButton" class="btn btn-secondary">Home</button>
+      <button id="checkInButton" class="btn btn-secondary">Check In/Out</button>
+      <button id="ViewAssetButton" class="btn btn-secondary">View Assets</button>
+      <button id="CreateAssetButton" class="btn btn-secondary">Create New Asset</button>
+      <button id="FindButton" class="btn btn-secondary">Find User</button>
+      <button id="GenerateBarcodeButton" class="btn btn-secondary">Generate Barcode</button>
+    </div>
+
+    <div id="resultTable" class="table-container"></div>
+    <div id="assetFilters" class="table-container"></div>
+    <div id="createAssetForm" class="form-container"></div>
+    <div id="findUserForm" class="form-container"></div>
+    <div id="barcodeGeneratorForm" class="form-container"></div>
+
+    <div id="checkInOutForm" class="form-container">
+      <h2>Asset Check In/Out</h2>
+      <form id="assetForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="badgeId">Badge # / Employee ID:</label>
+            <input type="text" id="badgeId" name="badgeId" required autocomplete="off"
+              placeholder="Enter Employee ID" list="badgeIdSuggestions">
+            <datalist id="badgeIdSuggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="employeeName">Employee Name:</label>
+            <input type="text" id="employeeName" name="employeeName"
+              placeholder="Name populates automatically..." readonly
+              style="background-color: #e9ecef; cursor: not-allowed;" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="employeeDepartment">Department:</label>
+          <select id="employeeDepartment" name="employeeDepartment" required>
+            <option value="" disabled selected>Select Department</option>
+            <option value="Safety">Safety</option>
+            <option value="Domestic">Domestic</option>
+            <option value="Dangerous Goods">Dangerous Goods</option>
+            <option value="Transportation">Transportation</option>
+            <option value="MRB">MRB</option>
+            <option value="Receiving">Receiving</option>
+            <option value="Scrap">Scrap</option>
+            <option value="IT / Engineer">IT / Engineer</option>
+            <option value="Management">Management</option>
+            <option value="Quality">Quality</option>
+            <option value="Inventory">Inventory</option>
+            <option value="Bag & Tag">Bag & Tag</option>
+            <option value="Security">Security</option>
+            <option value="Pick Command">Pick Command</option>
+            <option value="RMA">RMA</option>
+            <option value="SOAP">SOAP</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="CAT">CAT</option>
+            <option value="Manufacturing Support">Manufacturing Support</option>
+            <option value="International">International</option>
+            <option value="Battery">Battery</option>
+            <option value="Tool Crib">Tool Crib</option>
+            <option value="NCI">NCI</option>
+            <option value="FedEx">FedEx</option>
+          </select>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <label for="assetCount" style="display:block; margin-bottom:5px;">How many assets are you scanning?</label>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="number" id="assetCount" min="1" max="50" value="1" style="width: 100px;">
+            <button type="button" onclick="generateAssetInputs()" class="btn btn-secondary">Generate Fields</button>
+          </div>
+        </div>
+
+        <div id="dynamicAssetContainer" style="margin-top: 20px; margin-bottom: 20px;">
+          <label>Asset 1 Serial #:</label>
+          <input type="text" class="dynamic-asset-input" placeholder="Scan Serial Number" required>
+        </div>
+
+        <label>Action:</label>
+        <input type="radio" id="checkIn" name="action" value="Check In" required> Check In
+        <input type="radio" id="checkOut" name="action" value="Check Out"> Check Out
+
+        <div id="overrideNotice"></div>
+
+        <br><br>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const badgeIdInput = document.getElementById("badgeId");
+    const employeeNameInput = document.getElementById("employeeName");
+    const employeeDeptInput = document.getElementById("employeeDepartment");
+    const datalist = document.getElementById("badgeIdSuggestions");
+
+    let currentSelectedWarehouse = "";
+
+    function showProcessing() {
+      document.getElementById("processingOverlay").style.display = "block";
+    }
+
+    function hideProcessing() {
+      document.getElementById("processingOverlay").style.display = "none";
+    }
+
+    function hideAllTablesAndForms() {
+      document.querySelectorAll(".table-container, .form-container").forEach(function (el) {
+        el.style.display = "none";
+      });
+    }
+
+    function resetOverrideNotice() {
+      const notice = document.getElementById("overrideNotice");
+      notice.style.display = "none";
+      notice.textContent = "";
+    }
+
+    function showOverrideNotice(duplicateTypes) {
+      const notice = document.getElementById("overrideNotice");
+      notice.textContent = "Manager override required because this employee already holds: "
+        + duplicateTypes.join(", ") + ".";
+      notice.style.display = "block";
+    }
+
+    document.getElementById("checkInButton").addEventListener("click", function () {
+      hideAllTablesAndForms();
+      resetOverrideNotice();
+      document.getElementById("checkInOutForm").style.display = "block";
+      document.getElementById("employeeName").value = "";
+      document.getElementById("badgeId").value = "";
+      document.getElementById("employeeDepartment").value = "";
+    });
+
+    document.getElementById("homeButton").addEventListener("click", function () {
+      hideAllTablesAndForms();
+      document.getElementById("resultTable").style.display = "block";
+    });
+
+    function initializeAssetPage() {
+      google.script.run
+        .withSuccessHandler(function(option) {
+          currentSelectedWarehouse = option;
+          document.getElementById("currentWarehouse").innerHTML =
+            `Selected Warehouse: <b style="color: #ff3a00;">${option}</b>`;
+        })
+        .getSelectedOption();
+    }
+
+    document.addEventListener("DOMContentLoaded", initializeAssetPage);
+
+    badgeIdInput.addEventListener("input", function() {
+      const query = this.value.trim();
+      if (query.length < 2) return;
+
+      google.script.run.withSuccessHandler(function(data) {
+        datalist.innerHTML = "";
+        data.forEach(function(employee) {
+          const option = document.createElement("option");
+          option.value = employee.badgeId;
+          option.textContent = `${employee.badgeId} - ${employee.employeeName}`;
+          datalist.appendChild(option);
+        });
+      }).getBadgeSuggestions(query);
+    });
+
+    badgeIdInput.addEventListener("change", function() {
+      const finalId = this.value.trim();
+      if (!finalId) {
+        resetNameField();
+        return;
+      }
+
+      performFinalEmployeeCheck(finalId);
+    });
+
+    function performFinalEmployeeCheck(id) {
+      showProcessing();
+
+      google.script.run
+        .withSuccessHandler(function(match) {
+          hideProcessing();
+
+          if (match && match.employeeName) {
+            employeeNameInput.value = match.employeeName;
+            employeeNameInput.readOnly = true;
+            employeeNameInput.style.backgroundColor = "#e9ecef";
+            employeeNameInput.style.cursor = "not-allowed";
+            if (match.employeeDepartment) employeeDeptInput.value = match.employeeDepartment;
+          } else {
+            employeeNameInput.value = "";
+            employeeNameInput.readOnly = false;
+            employeeNameInput.style.backgroundColor = "#ffffff";
+            employeeNameInput.style.cursor = "text";
+            employeeNameInput.placeholder = "New Employee: Please enter name";
+            employeeNameInput.focus();
+          }
+        })
+        .withFailureHandler(function() {
+          hideProcessing();
+        })
+        .getEmployeeById(id);
+    }
+
+    function resetNameField() {
+      employeeNameInput.value = "";
+      employeeNameInput.readOnly = true;
+      employeeNameInput.style.backgroundColor = "#e9ecef";
+      employeeNameInput.style.cursor = "not-allowed";
+      employeeNameInput.placeholder = "Name populates automatically...";
+    }
+
+    function generateAssetInputs() {
+      const count = parseInt(document.getElementById("assetCount").value, 10);
+      const container = document.getElementById("dynamicAssetContainer");
+
+      if (isNaN(count) || count < 1) {
+        alert("Please enter a valid number (1 or more).");
+        return;
+      }
+
+      container.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const label = document.createElement("label");
+        label.textContent = `Asset ${i} Serial #:`;
+        label.style.display = "block";
+        label.style.marginTop = "10px";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "dynamic-asset-input";
+        input.placeholder = `Scan Serial Number ${i}`;
+        input.required = true;
+        input.style.width = "100%";
+
+        container.appendChild(label);
+        container.appendChild(input);
+      }
+
+      const firstInput = container.querySelector("input");
+      if (firstInput) firstInput.focus();
+    }
+
+    function buildAssetPayload(overrideManagerId) {
+      const assetInputs = document.querySelectorAll(".dynamic-asset-input");
+      const scannedAssets = Array.from(assetInputs)
+        .map(input => input.value.trim())
+        .filter(value => value !== "");
+
+      return {
+        badgeId: document.getElementById("badgeId").value.trim(),
+        employeeName: document.getElementById("employeeName").value.trim(),
+        employeeDepartment: document.getElementById("employeeDepartment").value,
+        action: document.querySelector('input[name="action"]:checked')?.value,
+        assets: scannedAssets,
+        overrideManagerId: overrideManagerId || ""
+      };
+    }
+
+    function submitAssetTransaction(payload) {
+      google.script.run
+        .withSuccessHandler(function () {
+          hideProcessing();
+          alert("Transaction successful!");
+          document.getElementById("assetForm").reset();
+          resetNameField();
+          resetOverrideNotice();
+          generateAssetInputs();
+        })
+        .withFailureHandler(function(error) {
+          hideProcessing();
+          alert("Database Error: " + error.message);
+        })
+        .submitCountsToAssetManageCheckInOut(payload);
+    }
+
+    document.getElementById("assetForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      resetOverrideNotice();
+
+      const payload = buildAssetPayload("");
+
+      if (!payload.action) {
+        alert("Please select Check In or Check Out.");
+        return;
+      }
+
+      if (payload.assets.length === 0) {
+        alert("Please scan at least one asset.");
+        return;
+      }
+
+      showProcessing();
+
+      if (payload.action === "Check In") {
+        google.script.run
+          .withSuccessHandler(function(holdings) {
+            const userHoldings = holdings || [];
+            const heldSerials = userHoldings.map(holding => holding.serial);
+            const invalid = payload.assets.filter(serial => !heldSerials.includes(serial));
+
+            if (invalid.length > 0) {
+              hideProcessing();
+              alert("Error: Asset(s) " + invalid.join(", ")
+                + " are not currently checked out to this employee.");
+              return;
+            }
+
+            submitAssetTransaction(payload);
+          })
+          .withFailureHandler(function(error) {
+            hideProcessing();
+            alert("Validation Error: " + error.message);
+          })
+          .getUserCurrentHoldings(payload.badgeId);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(requirement) {
+          if (requirement && requirement.totalAfterTransaction > 7) {
+            hideProcessing();
+            alert("Limit Reached: User cannot hold more than 7 assets total.");
+            return;
+          }
+
+          if (requirement && requirement.requiresOverride) {
+            hideProcessing();
+            showOverrideNotice(requirement.duplicateTypes || []);
+
+            const managerId = prompt(
+              "Manager override required. Enter manager ID to continue, or press Cancel to stop this checkout."
+            );
+
+            if (managerId === null || managerId.trim() === "") {
+              alert("Checkout cancelled. Manager override was not provided.");
+              return;
+            }
+
+            showProcessing();
+            payload.overrideManagerId = managerId.trim();
+          }
+
+          submitAssetTransaction(payload);
+        })
+        .withFailureHandler(function(error) {
+          hideProcessing();
+          alert("Validation Error: " + error.message);
+        })
+        .getCheckoutOverrideRequirement(payload.badgeId, payload.assets);
+    });
+  </script>
+</body>
+</html>
